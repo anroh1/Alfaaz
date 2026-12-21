@@ -180,15 +180,16 @@ function play(){
 }
 function pause(){if(ytOK)yt.pauseVideo();else{clk.off=now();clk.run=false}ui()}
 function seek(x){x=Math.max(0,Math.min(x,endT()||0));if(ytOK){if(inAd())return;good=x;yt.seekTo(x+OFF,true)}else{clk.off=x;clk.base=performance.now()}frame(true)}
-function ui(){const p=playing()||adOn;$('pl').textContent=p?'Pause':'Play';$('pi').setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z')}
+function ui(){const p=playing()||adOn;$('pl').textContent=p?'Pause':'Play';$('pi').setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');if(cur===-1)render(-1)}
 
 function setText(el,txt,lang){el.textContent=txt;if(lang)el.lang=lang;else el.removeAttribute('lang');el.classList.remove('in');void el.offsetWidth;if(txt)el.classList.add('in')}
 function render(i){
   cur=i;const l=S.lines[i];
   if(!l){
     $('prev').textContent='';$('sec').textContent='';$('gl').textContent='';$('note').hidden=true;
-    $('orig').classList.add('wait');setText($('orig'),S.title||'Lyrics','en');
-    setText($('tr'),ytOK?'Press play and the words follow the song.':'Press play here as you start the song.');
+    if(!$('orig').classList.contains('wait')||$('orig').textContent!==(S.title||'Lyrics')){$('orig').classList.add('wait');setText($('orig'),S.title||'Lyrics','en')}
+    const w=adOn?'An ad is playing first. The words start with the song.':(playing()?'Listen… the words begin with the first line.':ytOK?'Press play and the words follow the song.':'Press play here as you start the song.');
+    if($('tr').textContent!==w)setText($('tr'),w);
     return;
   }
   const pv=S.lines[i-1];
@@ -197,8 +198,7 @@ function render(i){
   $('orig').classList.remove('wait');
   setText($('orig'),l.orig,langOf(l.orig));
   setText($('tr'),l.tr);
-  setText($('gl'),l.gl.join(' · '));
-  $('note').hidden=!l.note;if(l.note)setText($('note'),l.note);
+  $('gl').textContent='';$('note').hidden=true;
 }
 function ticks(){const E=endT()||1;$('tl').innerHTML=T.map((t,i)=>`<i style="left:${(t/E*100).toFixed(3)}%"${S.lines[i].first?' class="s"':''}></i>`).join('')+'<b id="fill"></b><u id="head"></u>'}
 
@@ -207,7 +207,7 @@ function frame(force){
   if(ytOK){
     const d=clipLen(),ad=inAd()&&ytNow()>0&&ytState!==2&&ytState!==0;
     if(!inAd()&&d!==ytDur){ytDur=d;ticks()}
-    if(ad!==adOn){adOn=ad;ui();if(ad){document.body.classList.add('docked');say('Ad playing. The words start with the song.',0)}else $('msg').textContent=''}
+    if(ad!==adOn){adOn=ad;ui();if(ad)document.body.classList.add('docked')}
   }
   const t=now(),E=endT()||1,on=playing();
   if(!ytOK&&clk.run&&t>=E){clk.off=E;clk.run=false;ui()}
