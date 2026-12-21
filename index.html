@@ -69,9 +69,16 @@ body.docked #vid{position:fixed;z-index:3;left:50%;transform:translateX(-50%);to
 @media (max-width:600px){#banner{top:12px;font-size:13px;padding:5px 11px;max-width:calc(100% - 150px)}}
 #end{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:30px;padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity 3s 1s,visibility 0s 4s;z-index:4}
 #end h2{font:italic 400 clamp(44px,8vw,96px)/1.1 Newsreader,Georgia,serif;color:#fff3f6;margin:0;text-shadow:0 2px 6px rgba(10,4,20,.6),0 4px 40px rgba(10,4,20,.6)}
-#end .hope{display:block;font-size:.55em;opacity:.85;margin-bottom:.35em}
-#end button{opacity:.7}
-body.ended #end{opacity:1;visibility:visible;transition:opacity 3s 1.4s,visibility 0s}
+#end .say{display:grid}
+#end .say h2{grid-area:1/1;opacity:0}
+#end button{opacity:0}
+body.ended #end{opacity:1;visibility:visible;transition:opacity .1s 1.4s,visibility 0s}
+/* first "Dearest, I miss you so much" for 3s, then it fades and "I hope you liked this" fades in */
+body.ended #e1{animation:e1 6s 1.4s both}
+body.ended #e2{animation:fadein 2.2s 7.6s both}
+body.ended #end button{animation:fadein 2s 9.4s both;--to:.7}
+@keyframes e1{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes fadein{from{opacity:0}to{opacity:var(--to,1)}}
 main,footer,header{transition:opacity 1.4s}
 body.ended main,body.ended footer,body.ended header,body.ended #banner{opacity:0;pointer-events:none}
 body.ended #vid{visibility:hidden}
@@ -133,7 +140,7 @@ footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area
   </div>
 </footer>
 
-<div id="end" role="status"><h2><span class="hope">I hope you liked this</span>Dearest, I miss you so much</h2><button id="again" type="button">Play again</button></div>
+<div id="end" role="status"><div class="say"><h2 id="e1">Dearest, I miss you so much</h2><h2 id="e2">I hope you liked this</h2></div><button id="again" type="button">Play again</button></div>
 
 <script>
 {
@@ -302,7 +309,6 @@ function frame(force){
   const f=$('fill'),h=$('head');if(f){f.style.width=p*100+'%';h.style.left=p*100+'%'}
   $('tl').setAttribute('aria-valuenow',Math.round(p*100));$('tl').setAttribute('aria-valuetext',fmt(t));
   let i=-1;for(let k=0;k<T.length;k++){if(T[k]<=t+.05)i=k;else break}
-  if(!on&&t>=E-.2)i=-1;
   if(i!==cur||force)render(i);
   const l=S.lines[i];
   $('stage').classList.toggle('rest',!!l&&t-T[i]>Math.max(dur(l)*1.8,6)&&(i===T.length-1||T[i+1]-t>2));
