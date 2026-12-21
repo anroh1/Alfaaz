@@ -64,9 +64,15 @@ body.docked #vid{position:fixed;z-index:3;left:50%;transform:translateX(-50%);to
   body.docked main{padding-top:250px;padding-bottom:max(110px,16vh)}
 }
 
-#banner{position:fixed;top:14px;right:max(4vw,16px);max-width:min(420px,calc(100% - 180px));padding:14px 22px;border-radius:18px;background:rgba(20,8,32,.72);border:1.5px solid rgba(240,200,120,.75);box-shadow:0 0 0 4px rgba(240,200,120,.12),0 10px 34px rgba(5,2,12,.55),0 0 28px rgba(240,200,120,.25);font:italic 500 clamp(20px,2.1vw,26px)/1.3 Newsreader,Georgia,serif;color:var(--gold);text-align:right;pointer-events:none;z-index:5;opacity:0;transform:translateY(-6px);transition:opacity .8s,transform .8s}
+#banner{position:fixed;top:14px;right:max(4vw,16px);white-space:nowrap;padding:14px 22px;border-radius:18px;background:rgba(20,8,32,.72);border:1.5px solid rgba(240,200,120,.75);box-shadow:0 0 0 4px rgba(240,200,120,.12),0 10px 34px rgba(5,2,12,.55),0 0 28px rgba(240,200,120,.25);font:italic 500 clamp(20px,2.1vw,26px)/1.3 Newsreader,Georgia,serif;color:var(--gold);text-align:right;pointer-events:none;z-index:5;opacity:0;transform:translateY(-6px);transition:opacity .8s,transform .8s}
 #banner.go{opacity:1;transform:none}
-@media (max-width:600px){#banner{top:10px;font-size:16px;padding:8px 13px;max-width:calc(100% - 130px)}}
+/* on the chorus's last line the label pops, then keeps a warm pulse */
+#banner{transform-origin:100% 0}
+#banner.go.pop{color:#ffe2a6;border-color:#ffd88a;animation:pop .9s cubic-bezier(.3,1.6,.5,1) both,glow 1.6s .9s ease-in-out infinite alternate}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.28) rotate(-2deg)}65%{transform:scale(1.1) rotate(1deg)}100%{transform:scale(1.14)}}
+@keyframes glow{from{transform:scale(1.14);box-shadow:0 0 0 4px rgba(255,216,138,.2),0 10px 34px rgba(5,2,12,.55),0 0 30px rgba(255,216,138,.45)}to{transform:scale(1.18);box-shadow:0 0 0 7px rgba(255,216,138,.28),0 10px 34px rgba(5,2,12,.55),0 0 60px rgba(255,216,138,.75)}}
+@media (prefers-reduced-motion:reduce){#banner.go.pop{animation:none}}
+@media (max-width:760px){#banner{top:10px;right:10px;font-size:min(17px,3.2vw);padding:8px 12px}}
 #end{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:30px;padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity 3s 1s,visibility 0s 4s;z-index:4}
 #end h2{font:italic 400 clamp(44px,8vw,96px)/1.1 Newsreader,Georgia,serif;color:#fff3f6;margin:0;text-shadow:0 2px 6px rgba(10,4,20,.6),0 4px 40px rgba(10,4,20,.6)}
 #end .say{display:grid}
@@ -267,7 +273,7 @@ function setText(el,txt,lang){el.textContent=txt;if(lang)el.lang=lang;else el.re
 function render(i){
   cur=i;const l=S.lines[i];
   if(!l){
-    $('banner').classList.remove('go');document.body.classList.remove('pic');render.last=-1;
+    $('banner').classList.remove('go','pop');document.body.classList.remove('pic');render.last=-1;
     $('prev').textContent='';$('sec').textContent='';$('gl').textContent='';$('note').hidden=true;
     if(!$('orig').classList.contains('wait')||$('orig').textContent!==(S.title||'Lyrics')){$('orig').classList.add('wait');setText($('orig'),S.title||'Lyrics','en')}
     const w=adOn?'An ad is playing first. The words start with the song.':(playing()?'Listen… the words begin with the first line.':ytOK?'For my dearest, please press play and the words follow the song.':'For my dearest, please press play here as you start the song.');
@@ -278,7 +284,7 @@ function render(i){
   /* label in the top right during the first chorus only */
   if(render.c0===undefined){const a=S.lines.findIndex(x=>/chorus/i.test(x.sec));let b=a;while(a>=0&&S.lines[b+1]&&S.lines[b+1].sec===S.lines[a].sec)b++;render.c0=a;render.c1=b}
   const fc=render.c0>=0&&i>=render.c0&&i<=render.c1;
-  $('banner').classList.toggle('go',fc);
+  $('banner').classList.toggle('go',fc);$('banner').classList.toggle('pop',fc&&i===render.c1);
   document.body.classList.toggle('pic',fc&&!!$('photo').querySelector('img').src);
   render.last=i;
   $('prev').textContent=pv?pv.tr:'';$('prev').lang='en';
