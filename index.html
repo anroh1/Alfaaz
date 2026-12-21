@@ -55,6 +55,12 @@ body.docked #vid{position:fixed;z-index:3;right:max(4vw,16px);bottom:calc(var(--
   body.docked main{padding-top:250px;padding-bottom:24px}
 }
 
+#banner{position:fixed;top:62px;left:0;right:0;height:44px;overflow:hidden;pointer-events:none;z-index:2}
+#banner span{position:absolute;top:6px;left:100%;white-space:nowrap;font:italic 400 clamp(20px,2.6vw,26px)/1.3 Newsreader,Georgia,serif;color:var(--gold);text-shadow:0 1px 3px rgba(10,4,20,.8),0 2px 14px rgba(10,4,20,.7)}
+#banner.go span{animation:sweep 20s linear infinite}
+@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(calc(-100vw - 100%))}}
+@media (max-width:1000px){body.docked #banner{top:272px}}
+@media (prefers-reduced-motion:reduce){#banner.go span{animation:none;left:50%;transform:translateX(-50%)}}
 footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:10px}
 #tl{position:relative;height:30px;cursor:pointer;touch-action:none;border-radius:8px}
 #tl::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(255,255,255,.22);border-radius:2px}
@@ -87,6 +93,8 @@ footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area
 </svg>
 
 <header class="bar"><h1 id="title">Lyrics</h1></header>
+
+<div id="banner" aria-hidden="true"><span>This is my favourite part, for reasons obvious</span></div>
 
 <main id="stage" aria-live="polite">
   <div id="prev"></div>
@@ -235,6 +243,7 @@ function setText(el,txt,lang){el.textContent=txt;if(lang)el.lang=lang;else el.re
 function render(i){
   cur=i;const l=S.lines[i];
   if(!l){
+    $('banner').classList.remove('go');render.last=-1;
     $('prev').textContent='';$('sec').textContent='';$('gl').textContent='';$('note').hidden=true;
     if(!$('orig').classList.contains('wait')||$('orig').textContent!==(S.title||'Lyrics')){$('orig').classList.add('wait');setText($('orig'),S.title||'Lyrics','en')}
     const w=adOn?'An ad is playing first. The words start with the song.':(playing()?'Listen… the words begin with the first line.':ytOK?'Press play and the words follow the song.':'Press play here as you start the song.');
@@ -242,6 +251,11 @@ function render(i){
     return;
   }
   const pv=S.lines[i-1];
+  /* banner each time a chorus begins */
+  const ch=/chorus/i.test(l.sec),was=S.lines[render.last]?.sec===l.sec&&Math.abs(i-render.last)===1;
+  if(ch&&!was){const b=$('banner');b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
+  if(!ch)$('banner').classList.remove('go');
+  render.last=i;
   $('prev').textContent=pv?pv.tr:'';$('prev').lang='en';
   $('sec').textContent=l.sec;
   $('orig').classList.remove('wait');
