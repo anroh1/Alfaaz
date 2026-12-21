@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Lyrics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Tiro+Gurmukhi&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--p:0;--ink:#fbeff2;--soft:#f3cdd8;--dim:#d2b2c6;--gold:#f4b860;--rose:#d9476b;--ground:#170d24;--fh:130px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+svg#sky{position:fixed;top:0;left:0;width:100%;height:calc(100% - var(--fh));z-index:-1}
+#stars{opacity:calc(1 - var(--p)*.92)}
+#dawn{opacity:var(--p)}
+#sun{transform:translateY(calc((1 - var(--p))*190px))}
+:lang(hi){font-family:"Tiro Devanagari Hindi","Kohinoor Devanagari","Noto Serif Devanagari",serif}
+:lang(pa){font-family:"Tiro Gurmukhi","Gurmukhi MN","Noto Sans Gurmukhi",serif}
+button{font:500 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);border-radius:999px;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.18)}
+button:focus-visible,#tl:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button svg{width:18px;height:18px;fill:currentColor}
+#play{background:var(--rose);border-color:var(--rose);font-weight:600;min-width:112px}
+#play:hover{background:#e65a7c}
+a{color:var(--gold)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px max(4vw,16px) 0}
+h1{font:500 32px/1.05 Newsreader,Georgia,serif;margin:0}
+
+main{overflow-y:auto;display:grid;align-content:center;justify-items:center;text-align:center;gap:14px;padding:24px max(5vw,16px)}
+#prev{font-size:19px;line-height:1.4;opacity:.42;max-width:900px;min-height:1.4em}
+#sec{font-size:14px;color:var(--gold);min-height:1.5em}
+#orig{font-size:clamp(30px,5.4vw,60px);line-height:1.3;max-width:1000px;text-wrap:balance;text-shadow:0 2px 18px rgba(10,4,20,.6);margin:0;font-weight:400}
+#orig.wait{font:italic 400 clamp(40px,7vw,72px)/1.05 Newsreader,Georgia,serif}
+#tr{font:italic 400 clamp(19px,2.4vw,27px)/1.35 Newsreader,Georgia,serif;color:var(--soft);max-width:760px;text-wrap:balance;margin:0;text-shadow:0 1px 10px rgba(10,4,20,.6)}
+#gl{font-size:15px;color:var(--dim);max-width:640px;margin:0}
+#note{font-size:14px;color:var(--dim);max-width:60ch;opacity:.85;margin:6px 0 0;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
+main>p,main>div{transition:opacity 1.2s}
+main.rest #orig,main.rest #tr,main.rest #gl{opacity:.38}
+.in{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+#tr.in{animation-delay:.55s}#gl.in{animation-delay:1s}#note.in{animation-delay:1.3s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* the song: YouTube's own player, never hidden, never under 200px tall */
+#vid{width:min(400px,100%);aspect-ratio:16/9;min-height:200px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(5,2,12,.55);margin-top:8px}
+#vid iframe{width:100%;height:100%;border:0;display:block}
+body.docked #vid{position:fixed;z-index:3;right:max(4vw,16px);bottom:calc(var(--fh) + 16px);width:356px;height:200px;margin:0}
+@media (max-width:1000px){
+  body.docked #vid{left:max(4vw,16px);right:max(4vw,16px);top:66px;bottom:auto;width:auto;height:200px}
+  body.docked main{padding-top:250px}
+}
+
+footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+#tl{position:relative;height:30px;cursor:pointer;touch-action:none;border-radius:8px}
+#tl::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(255,255,255,.22);border-radius:2px}
+#tl i{position:absolute;top:10px;width:1px;height:10px;background:rgba(255,255,255,.45)}
+#tl i.s{width:2px;height:16px;top:7px;background:var(--gold)}
+#fill{position:absolute;left:0;top:14px;height:2px;background:var(--rose);border-radius:2px}
+#head{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px rgba(217,71,107,.45)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.tx{display:flex;gap:8px}
+#readout{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+#msg{font-size:14px;color:var(--gold);text-align:end;flex:1 1 220px}
+@media (prefers-reduced-motion:reduce){.in{animation:none}main>p,main>div{transition:none}}
+@media (max-width:620px){h1{font-size:28px}#prev{font-size:16px}}
+</style>
+</head>
+<body>
+<svg id="sky" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0820"/><stop offset="1" stop-color="#2b1640"/></linearGradient>
+    <linearGradient id="g-dawn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f6a06a"/><stop offset=".35" stop-color="#b9466e"/><stop offset=".8" stop-color="#3a1d4c" stop-opacity="0"/></linearGradient>
+    <radialGradient id="g-sun"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".45" stop-color="#f4b860"/><stop offset="1" stop-color="#f4b860" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1000" height="600" fill="url(#g-night)"/>
+  <g id="stars"></g>
+  <rect id="dawn" width="1000" height="600" fill="url(#g-dawn)"/>
+  <g id="sun"><circle cx="500" cy="560" r="170" fill="url(#g-sun)"/><circle cx="500" cy="560" r="62" fill="#ffd894"/></g>
+  <path d="M0 520 C140 470 260 500 380 480 S620 440 760 476 S920 500 1000 470 V600 H0Z" fill="#2a1838"/>
+  <path d="M0 560 C120 536 220 548 330 540 S560 520 700 538 S900 556 1000 540 V600 H0Z" fill="#170d24"/>
+  <g id="roses"></g>
+</svg>
+
+<header class="bar"><h1 id="title">Lyrics</h1></header>
+
+<main id="stage" aria-live="polite">
+  <div id="prev"></div>
+  <div id="sec"></div>
+  <p id="orig" class="wait">Opening…</p>
+  <p id="tr"></p>
+  <p id="gl"></p>
+  <p id="note" hidden></p>
+  <div id="vid" hidden><div id="yt"></div></div>
+</main>
+
+<footer>
+  <div id="tl" role="slider" aria-label="Song position" aria-valuemin="0" aria-valuemax="100" tabindex="0"></div>
+  <div class="row">
+    <div class="tx">
+      <button id="back" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="play" type="button"><svg viewBox="0 0 24 24"><path id="pi" d="M7 4v16l13-8z"/></svg><span id="pl">Play</span></button>
+      <button id="fwd" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+    <div id="readout">0:00</div>
+    <div id="msg" role="status"></div>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+
+/* scenery */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+$('stars').innerHTML=Array.from({length:90},()=>`<circle cx="${(rnd()*1000).toFixed(1)}" cy="${(rnd()*430).toFixed(1)}" r="${(rnd()*1.6+.4).toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`).join('');
+$('roses').innerHTML=Array.from({length:22},(_,i)=>{const x=i*47+rnd()*24,y=566+rnd()*26,r=7+rnd()*6;return `<path d="M${x} ${y+r} q-3 18 ${(rnd()*8-4).toFixed(1)} 40" stroke="#120a1c" stroke-width="3" fill="none"/><circle cx="${x}" cy="${y}" r="${r}" fill="#9c2a4e"/><circle cx="${x-r*.25}" cy="${y-r*.25}" r="${r*.62}" fill="#d9476b"/><path d="M${x-r*.35} ${y} a${r*.3} ${r*.3} 0 1 1 ${r*.5} ${-r*.2}" stroke="#7a1d3d" stroke-width="1.6" fill="none"/>`}).join('');
+const foot=document.querySelector('footer');
+const fro=new ResizeObserver(()=>root.style.setProperty('--fh',foot.offsetHeight+'px'));fro.observe(foot);
+
+/* lyrics file format: "original — translation (gloss)", section names on their own lines, notes in brackets */
+const langOf=s=>/[਀-੿]/.test(s)?'pa':/[ऀ-ॿ]/.test(s)?'hi':'en';
+function parse(src){
+  const secs=[];let title='',brk=false;
+  const cur=()=>secs[secs.length-1];
+  for(const raw of src.replace(/\r/g,'').split('\n')){
+    const s=raw.trim();
+    if(!s){brk=true;continue}
+    if(s.startsWith('#')){if(!title)title=s.replace(/^#+\s*/,'').replace(/^lyrics (to|of)\s+/i,'');continue}
+    if(s.startsWith('(')){if(secs.length)cur().note=s.replace(/^\(|\)$/g,'').replace(/^note:\s*/i,'');continue}
+    const parts=s.split(/\s+[—–]\s+/);
+    if(parts.length>1){
+      const rest=parts.slice(1).join(' — ');
+      if(!secs.length)secs.push({name:'',lines:[],note:''});
+      cur().lines.push({orig:parts[0],tr:rest.replace(/\s*\([^)]*\)/g,'').trim(),gl:[...rest.matchAll(/\(([^)]*)\)/g)].map(m=>m[1]),brk:brk&&cur().lines.length>0});
+      brk=false;continue;
+    }
+    if(/repeat/i.test(s)){
+      const n=/twice/i.test(s)?2:/thrice/i.test(s)?3:+(s.match(/(\d+)\s*times/i)?.[1]||1);
+      const tgt=secs.find(x=>/chorus/i.test(x.name))||secs.find(x=>x.lines.length);
+      if(tgt)for(let k=0;k<n;k++)secs.push({name:tgt.name,lines:tgt.lines.map(l=>({...l})),note:''});
+      continue;
+    }
+    secs.push({name:s,lines:[],note:''});brk=false;
+  }
+  const lines=[];
+  secs.filter(x=>x.lines.length).forEach((x,si)=>x.lines.forEach((l,j)=>lines.push({...l,sec:x.name,si,first:j===0,note:j===0?x.note:''})));
+  return {title,lines};
+}
+
+/* state */
+let S={title:'',lines:[]},T=[],OFF=0,cur=-2;
+let yt=null,ytOK=false,ytState=-1,ytDur=0;
+const clk={run:false,base:0,off:0};
+const dur=l=>2.4+.085*[...l.orig].length;
+const endT=()=>{if(!T.length)return 0;const L=S.lines.length-1;let e=T[L]+Math.max(dur(S.lines[L])*1.6,7);if(ytDur)e=Math.max(e,ytDur-OFF);return e};
+const fmt=x=>{x=Math.max(0,x|0);return `${x/60|0}:${String(x%60).padStart(2,'0')}`};
+const ytNow=()=>{try{return yt.getCurrentTime()||0}catch(e){return 0}};
+const now=()=>ytOK?ytNow()-OFF:clk.run?clk.off+(performance.now()-clk.base)/1000:clk.off;
+const playing=()=>ytOK?(ytState===1||ytState===3):clk.run;
+function say(t,ms){$('msg').textContent=t;clearTimeout(say.k);if(ms!==0)say.k=setTimeout(()=>$('msg').textContent='',ms||8000)}
+
+function play(){
+  if(!S.lines.length)return;
+  if(ytOK){
+    if(now()>=endT()-.2)yt.seekTo(OFF,true);
+    yt.playVideo();
+    setTimeout(()=>{if(ytOK&&!playing())say('Tap play on the video to start.')},1800);
+  }else{if(now()>=endT()-.05)seek(0);if(!clk.run){clk.base=performance.now();clk.run=true}}
+  ui();
+}
+function pause(){if(ytOK)yt.pauseVideo();else{clk.off=now();clk.run=false}ui()}
+function seek(x){x=Math.max(0,Math.min(x,endT()||0));if(ytOK)yt.seekTo(x+OFF,true);else{clk.off=x;clk.base=performance.now()}frame(true)}
+function ui(){const p=playing();$('pl').textContent=p?'Pause':'Play';$('pi').setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z')}
+
+function setText(el,txt,lang){el.textContent=txt;if(lang)el.lang=lang;else el.removeAttribute('lang');el.classList.remove('in');void el.offsetWidth;if(txt)el.classList.add('in')}
+function render(i){
+  cur=i;const l=S.lines[i];
+  if(!l){
+    $('prev').textContent='';$('sec').textContent='';$('gl').textContent='';$('note').hidden=true;
+    $('orig').classList.add('wait');setText($('orig'),S.title||'Lyrics','en');
+    setText($('tr'),ytOK?'Press play and the words follow the song.':'Press play here as you start the song.');
+    return;
+  }
+  const pv=S.lines[i-1];
+  $('prev').textContent=pv?pv.orig:'';$('prev').lang=pv?langOf(pv.orig):'en';
+  $('sec').textContent=l.sec;
+  $('orig').classList.remove('wait');
+  setText($('orig'),l.orig,langOf(l.orig));
+  setText($('tr'),l.tr);
+  setText($('gl'),l.gl.join(' · '));
+  $('note').hidden=!l.note;if(l.note)setText($('note'),l.note);
+}
+function ticks(){const E=endT()||1;$('tl').innerHTML=T.map((t,i)=>`<i style="left:${(t/E*100).toFixed(3)}%"${S.lines[i].first?' class="s"':''}></i>`).join('')+'<b id="fill"></b><u id="head"></u>'}
+
+function frame(force){
+  if(!S.lines.length)return;
+  const t=now(),E=endT()||1,on=playing();
+  if(!ytOK&&clk.run&&t>=E){clk.off=E;clk.run=false;ui()}
+  const p=Math.max(0,Math.min(1,t/E));
+  root.style.setProperty('--p',p.toFixed(4));
+  const f=$('fill'),h=$('head');if(f){f.style.width=p*100+'%';h.style.left=p*100+'%'}
+  $('tl').setAttribute('aria-valuenow',Math.round(p*100));$('tl').setAttribute('aria-valuetext',fmt(t));
+  let i=-1;for(let k=0;k<T.length;k++){if(T[k]<=t+.05)i=k;else break}
+  if(!on&&t>=E-.2)i=-1;
+  if(i!==cur||force)render(i);
+  const l=S.lines[i];
+  $('stage').classList.toggle('rest',!!l&&t-T[i]>Math.max(dur(l)*1.8,6)&&(i===T.length-1||T[i+1]-t>2));
+  $('readout').textContent=fmt(t)+(i>=0?` · line ${i+1} of ${S.lines.length}`:'');
+}
+(function loop(){frame(false);requestAnimationFrame(loop)})();
+
+/* the song, from YouTube */
+function noVideo(why){
+  if(ytOK)return;
+  $('vid').hidden=true;document.body.classList.remove('docked');
+  render(-1);
+  if(D.yt)say(why,0);
+}
+function loadYT(){
+  if(!D.yt)return noVideo('');
+  $('vid').hidden=false;
+  window.onYouTubeIframeAPIReady=()=>{
+    yt=new YT.Player('yt',{videoId:D.yt,playerVars:{playsinline:1,rel:0,start:0},events:{
+      onReady:()=>{ytOK=true;clearTimeout(loadYT.k);ytDur=yt.getDuration()||0;ticks();render(-1);ui()},
+      onStateChange:e=>{ytState=e.data;if(e.data===1){document.body.classList.add('docked');$('msg').textContent=''}ui();if(e.data===1&&!ytDur){ytDur=yt.getDuration()||0;ticks()}},
+      onError:()=>{ytOK=false;noVideo('The video won’t play here. Start the song on YouTube and press play at the same moment.')}
+    }});
+  };
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>noVideo('YouTube didn’t load. Start the song yourself and press play at the same moment.');
+  document.head.append(s);
+  loadYT.k=setTimeout(()=>{if(!ytOK)noVideo('YouTube is slow to load. Start the song yourself and press play at the same moment.')},12000);
+}
+
+/* events */
+$('play').onclick=()=>playing()?pause():play();
+$('back').onclick=()=>{if(T.length)seek(cur>0?T[cur-1]+.01:0)};
+$('fwd').onclick=()=>{if(T.length&&cur<T.length-1)seek(T[cur+1]+.01)};
+const tl=$('tl');
+const scrub=e=>{const r=tl.getBoundingClientRect();seek((e.clientX-r.left)/r.width*endT())};
+tl.addEventListener('pointerdown',e=>{if(!T.length)return;tl.setPointerCapture(e.pointerId);scrub(e);tl.onpointermove=scrub});
+tl.addEventListener('pointerup',()=>{tl.onpointermove=null});
+tl.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();seek(now()+(e.key==='ArrowLeft'?-5:5))}});
+addEventListener('keydown',e=>{
+  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();playing()?pause():play()}
+  else if(e.key==='ArrowLeft')$('back').click();
+  else if(e.key==='ArrowRight')$('fwd').click();
+});
+
+/* the lyrics, timing and video id travel in the link after the #, so they never reach a server */
+let D={};
+async function unpack(h){
+  const b=atob(h.replace(/-/g,'+').replace(/_/g,'/'));
+  const bytes=Uint8Array.from(b,c=>c.charCodeAt(0));
+  const txt=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  return JSON.parse(txt);
+}
+(async()=>{
+  const h=location.hash.slice(1);
+  try{if(!h)throw 0;D=await unpack(h)}catch(e){
+    setText($('orig'),'This link is missing its lyrics','en');
+    setText($('tr'),'Ask the person who sent it for the full link.');return;
+  }
+  const P=parse(D.text||'');
+  S={title:D.title||P.title,lines:P.lines};
+  T=Array.isArray(D.t)&&D.t.length===S.lines.length?D.t:S.lines.map((_,i)=>3+i*5);
+  OFF=+D.off||0;
+  $('title').textContent=S.title||'Lyrics';document.title=S.title||'Lyrics';
+  ticks();render(-1);loadYT();
+})();
+}
+</script>
+</body>
+</html>
