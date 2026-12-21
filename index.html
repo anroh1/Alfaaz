@@ -48,6 +48,14 @@ main.rest #orig,main.rest #tr,main.rest #gl{opacity:.38}
 /* the song: YouTube's own player, never hidden, never under 200px tall */
 #vid{width:min(400px,100%);aspect-ratio:16/9;min-height:200px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(5,2,12,.55);margin-top:8px}
 #vid iframe{width:100%;height:100%;border:0;display:block}
+#vid{position:relative}
+#photo{position:absolute;inset:0;padding:0;margin:0;border:0;border-radius:0;min-height:0;background:#000;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s;z-index:2}
+#photo img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block;transition:filter .6s}
+#photo i{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(20,8,32,.55);display:grid;place-items:center;opacity:0;transition:opacity .4s}
+#photo i svg{width:22px;height:22px;fill:#fff}
+body.pic #photo{opacity:1;visibility:visible;transition:opacity 1.2s,visibility 0s}
+body.pic.paused #photo img{filter:brightness(.7)}
+body.pic.paused #photo i{opacity:1}
 /* once playing, the video sits at the top and the words sit between it and the garden */
 body.docked main{padding-top:240px;padding-bottom:max(150px,20vh)}
 body.docked #vid{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:58px;width:320px;height:180px;min-height:0;margin:0}
@@ -109,7 +117,7 @@ footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area
   <p id="tr"></p>
   <p id="gl"></p>
   <p id="note" hidden></p>
-  <div id="vid" hidden><div id="yt"></div></div>
+  <div id="vid" hidden><div id="yt"></div><button id="photo" type="button" aria-label="Pause or play"><img alt="Us"><i><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></i></button></div>
 </main>
 
 <footer>
@@ -313,7 +321,7 @@ function loadYT(){
   window.onYouTubeIframeAPIReady=()=>{
     yt=new YT.Player('yt',{videoId:D.yt,playerVars:{playsinline:1,rel:0,start:0},events:{
       onReady:()=>{ytOK=true;clearTimeout(loadYT.k);ticks();render(-1);ui()},
-      onStateChange:e=>{ytState=e.data;if(e.data===1){document.body.classList.add('docked');$('msg').textContent=''}ui()},
+      onStateChange:e=>{ytState=e.data;if(e.data===1){document.body.classList.add('docked');$('msg').textContent='';if($('photo').querySelector('img').src)document.body.classList.add('pic')}document.body.classList.toggle('paused',e.data===2);ui()},
       onError:()=>{ytOK=false;noVideo('The video won’t play here. Start the song on YouTube and press play at the same moment.')}
     }});
   };
@@ -325,6 +333,7 @@ function loadYT(){
 
 /* events */
 $('play').onclick=()=>playing()?pause():play();
+$('photo').onclick=()=>playing()?pause():play();
 $('again').onclick=()=>{if(ytOK){good=0;yt.seekTo(OFF,true);yt.playVideo()}else{seek(0);play()}};
 $('back').onclick=()=>{if(T.length)seek(cur>0?T[cur-1]+.01:0)};
 $('fwd').onclick=()=>{if(T.length&&cur<T.length-1)seek(T[cur+1]+.01)};
@@ -356,9 +365,19 @@ async function unlock(k){
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
   return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 }
+/* the photo of us, encrypted the same way in p.bin; it covers the video once the song plays */
+async function photo(k){try{
+  const r=await fetch('p.bin',{cache:'no-cache'});if(!r.ok)return;
+  const b=new Uint8Array(await r.arrayBuffer());
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
+  $('photo').querySelector('img').src=URL.createObjectURL(new Blob([pt],{type:'image/jpeg'}));
+  if(ytState===1||ytState===2)document.body.classList.add('pic');
+}catch(e){}}
 (async()=>{
   const h=location.hash.slice(1);
-  try{if(!h)throw 0;D=h.length<40?await unlock(h):await unpack(h)}catch(e){
+  try{if(!h)throw 0;D=h.length<40?await unlock(h):await unpack(h);if(h.length<40)photo(h)}catch(e){
     setText($('orig'),'This link is missing its lyrics','en');
     setText($('tr'),'Ask the person who sent it for the full link.');return;
   }
