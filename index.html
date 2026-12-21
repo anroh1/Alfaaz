@@ -282,7 +282,7 @@ function render(i){
   document.body.classList.toggle('pic',fc&&!!$('photo').querySelector('img').src);
   render.last=i;
   $('prev').textContent=pv?pv.tr:'';$('prev').lang='en';
-  $('sec').textContent=l.sec;
+  $('sec').textContent=l.sec.replace(/\s*\((devanagari|gurmukhi)\)/gi,'');
   $('orig').classList.remove('wait');
   setText($('orig'),l.orig,langOf(l.orig));
   setText($('tr'),l.tr);
