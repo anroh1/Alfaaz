@@ -61,6 +61,7 @@ body.docked #vid{position:fixed;z-index:3;left:50%;transform:translateX(-50%);to
 @media (max-width:600px){#banner{top:12px;font-size:13px;padding:5px 11px;max-width:calc(100% - 150px)}}
 #end{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:30px;padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity 3s 1s,visibility 0s 4s;z-index:4}
 #end h2{font:italic 400 clamp(44px,8vw,96px)/1.1 Newsreader,Georgia,serif;color:#fff3f6;margin:0;text-shadow:0 2px 6px rgba(10,4,20,.6),0 4px 40px rgba(10,4,20,.6)}
+#end .hope{display:block;font-size:.55em;opacity:.85;margin-bottom:.35em}
 #end button{opacity:.7}
 body.ended #end{opacity:1;visibility:visible;transition:opacity 3s 1.4s,visibility 0s}
 main,footer,header{transition:opacity 1.4s}
@@ -81,7 +82,7 @@ footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area
 @media (max-width:620px){h1{font-size:28px}#prev{font-size:16px}}
 </style>
 </head>
-<body>
+<body class="docked">
 <svg id="sky" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="g-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0820"/><stop offset="1" stop-color="#2b1640"/></linearGradient>
@@ -124,7 +125,7 @@ footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area
   </div>
 </footer>
 
-<div id="end" role="status"><h2>I miss you dearest</h2><button id="again" type="button">Play again</button></div>
+<div id="end" role="status"><h2><span class="hope">I hope you liked this</span>I miss you so much!</h2><button id="again" type="button">Play again</button></div>
 
 <script>
 {
@@ -254,7 +255,7 @@ function render(i){
     $('banner').classList.remove('go');render.last=-1;
     $('prev').textContent='';$('sec').textContent='';$('gl').textContent='';$('note').hidden=true;
     if(!$('orig').classList.contains('wait')||$('orig').textContent!==(S.title||'Lyrics')){$('orig').classList.add('wait');setText($('orig'),S.title||'Lyrics','en')}
-    const w=adOn?'An ad is playing first. The words start with the song.':(playing()?'Listen… the words begin with the first line.':ytOK?'Press play and the words follow the song.':'Press play here as you start the song.');
+    const w=adOn?'An ad is playing first. The words start with the song.':(playing()?'Listen… the words begin with the first line.':ytOK?'For my dearest, please press play and the words follow the song.':'For my dearest, please press play here as you start the song.');
     if($('tr').textContent!==w)setText($('tr'),w);
     return;
   }
