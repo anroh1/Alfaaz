@@ -145,9 +145,22 @@ $('stars').innerHTML=Array.from({length:90},()=>`<circle cx="${(rnd()*1000).toFi
     for(let k=0;k<5;k++){const t=rnd()*Math.PI*2,d=rnd()*r*.12;o+=`<ellipse cx="${f(x+Math.cos(t)*d)}" cy="${f(y-r*.08+Math.sin(t)*d)}" rx="${f(r*.12)}" ry="${f(r*.08)}" transform="rotate(${f(rnd()*180)} ${f(x+Math.cos(t)*d)} ${f(y-r*.08+Math.sin(t)*d)})" fill="${P[3]}" stroke="${P[2]}" stroke-width=".5"/>`}
     return o;
   };
+  const bush=(x,y,w)=>{let o='';for(let k=0;k<7;k++){const px=x+(rnd()-.5)*w,py=y+rnd()*8;o+=`<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(10+rnd()*10)}" ry="${f(7+rnd()*6)}" fill="${pick(['#173227','#1b3a2d','#142b21','#204434'])}"/>`}return o};
+  const bud=(x,y)=>`<path d="M${f(x)} ${f(y)} q1 10 0 22" stroke="#14261d" stroke-width="2" fill="none"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="3.6" ry="4.6" fill="${pick(['#d66d8c','#c9587e','#e07f9f'])}"/><path d="M${f(x-3.5)} ${f(y+2)} q3.5 4 7 0" stroke="#2b5241" stroke-width="1.6" fill="none"/>`;
+  const sprig=(x,y)=>{let o=`<path d="M${f(x)} ${f(y)} q${f(rnd()*6-3)} 12 0 26" stroke="#1d3a2e" stroke-width="1" fill="none"/>`;for(let k=0;k<9;k++)o+=`<circle cx="${f(x+(rnd()-.5)*12)}" cy="${f(y+(rnd()-.5)*9)}" r="${f(.9+rnd()*.8)}" fill="${pick(['#f6eefa','#fff','#efe2f5'])}"/>`;return o};
   let g='';
-  for(let i=0;i<13;i++)g+=hydrangea(i*80+rnd()*30-5,560+rnd()*10,15+rnd()*6);
-  for(let i=0;i<15;i++)g+=peony(i*70+30+rnd()*24,568+rnd()*10,13+rnd()*5);
+  g+='<g opacity=".7">';
+  for(let x=-20;x<1040;x+=40)g+=bush(x,540,44);
+  for(let i=0;i<22;i++)g+=rnd()<.5?hydrangea(i*48+rnd()*20,532+rnd()*8,9+rnd()*4):peony(i*48+rnd()*20,536+rnd()*8,8+rnd()*3);
+  g+='</g>';
+  for(let x=-20;x<1040;x+=34)g+=bush(x,560,40);
+  for(let i=0;i<17;i++)g+=hydrangea(i*62+rnd()*24-10,548+rnd()*8,14+rnd()*6);
+  for(let x=-10;x<1040;x+=46)g+=bush(x+rnd()*10,574,36);
+  for(let i=0;i<14;i++)g+=sprig(i*75+rnd()*40,560+rnd()*10);
+  for(let i=0;i<12;i++)g+=hydrangea(i*88+40+rnd()*24,566+rnd()*6,12+rnd()*5);
+  for(let i=0;i<10;i++)g+=bud(i*104+rnd()*60,566+rnd()*8);
+  for(let i=0;i<21;i++)g+=peony(i*50+10+rnd()*20,572+rnd()*10,11+rnd()*6);
+  for(let i=0;i<26;i++)g+=leaf(i*40+rnd()*20,592+rnd()*6,rnd()*60-30,1.2+rnd()*.5);
   $('roses').innerHTML=g;
 }
 const foot=document.querySelector('footer');
