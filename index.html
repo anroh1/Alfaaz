@@ -61,6 +61,13 @@ body.docked #vid{position:fixed;z-index:3;right:max(4vw,16px);bottom:calc(var(--
 @keyframes sweep{from{transform:translateX(0)}to{transform:translateX(calc(-100vw - 100%))}}
 @media (max-width:1000px){body.docked #banner{top:272px}}
 @media (prefers-reduced-motion:reduce){#banner.go span{animation:none;left:50%;transform:translateX(-50%)}}
+#end{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:30px;padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity 3s 1s,visibility 0s 4s;z-index:4}
+#end h2{font:italic 400 clamp(44px,8vw,96px)/1.1 Newsreader,Georgia,serif;color:#fff3f6;margin:0;text-shadow:0 2px 6px rgba(10,4,20,.6),0 4px 40px rgba(10,4,20,.6)}
+#end button{opacity:.7}
+body.ended #end{opacity:1;visibility:visible;transition:opacity 3s 1.4s,visibility 0s}
+main,footer,header{transition:opacity 1.4s}
+body.ended main,body.ended footer,body.ended header,body.ended #banner{opacity:0;pointer-events:none}
+body.ended #vid{visibility:hidden}
 footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:10px}
 #tl{position:relative;height:30px;cursor:pointer;touch-action:none;border-radius:8px}
 #tl::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(255,255,255,.22);border-radius:2px}
@@ -118,6 +125,8 @@ footer{background:var(--ground);padding:6px max(4vw,16px) max(16px,env(safe-area
     <div id="msg" role="status"></div>
   </div>
 </footer>
+
+<div id="end" role="status"><h2>I miss you dearest</h2><button id="again" type="button">Play again</button></div>
 
 <script>
 {
@@ -221,9 +230,10 @@ const ytNow=()=>{try{return yt.getCurrentTime()||0}catch(e){return 0}};
 /* YouTube may play ads first, and reports the ad's own time while it does. Anything shorter than the last lyric is an ad, so the words wait for the song. */
 let good=0,adOn=false;
 const clipLen=()=>{try{return yt.getDuration()||0}catch(e){return 0}};
-const inAd=()=>ytOK&&clipLen()<=T[T.length-1];
-const now=()=>{if(!ytOK)return clk.run?clk.off+(performance.now()-clk.base)/1000:clk.off;if(!inAd())good=ytNow()-OFF;return good};
-const playing=()=>ytOK?(ytState===1||ytState===3)&&!inAd():clk.run;
+/* during ads the player reports 'unstarted' (-1) while its clock runs on the ad, so the song's time only counts once it is really playing, paused, buffering or ended */
+const live=()=>ytState>=0&&ytState<=3;
+const now=()=>{if(!ytOK)return clk.run?clk.off+(performance.now()-clk.base)/1000:clk.off;if(live())good=ytNow()-OFF;return good};
+const playing=()=>ytOK?(ytState===1||ytState===3):clk.run;
 function say(t,ms){$('msg').textContent=t;clearTimeout(say.k);if(ms!==0)say.k=setTimeout(()=>$('msg').textContent='',ms||8000)}
 
 function play(){
@@ -236,7 +246,7 @@ function play(){
   ui();
 }
 function pause(){if(ytOK)yt.pauseVideo();else{clk.off=now();clk.run=false}ui()}
-function seek(x){x=Math.max(0,Math.min(x,endT()||0));if(ytOK){if(inAd())return;good=x;yt.seekTo(x+OFF,true)}else{clk.off=x;clk.base=performance.now()}frame(true)}
+function seek(x){x=Math.max(0,Math.min(x,endT()||0));if(ytOK){if(adOn)return;good=x;yt.seekTo(x+OFF,true)}else{clk.off=x;clk.base=performance.now()}frame(true)}
 function ui(){const p=playing()||adOn;$('pl').textContent=p?'Pause':'Play';$('pi').setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');if(cur===-1)render(-1)}
 
 function setText(el,txt,lang){el.textContent=txt;if(lang)el.lang=lang;else el.removeAttribute('lang');el.classList.remove('in');void el.offsetWidth;if(txt)el.classList.add('in')}
@@ -268,11 +278,16 @@ function ticks(){const E=endT()||1;$('tl').innerHTML=T.map((t,i)=>`<i style="lef
 function frame(force){
   if(!S.lines.length)return;
   if(ytOK){
-    const d=clipLen(),ad=inAd()&&ytNow()>0&&ytState!==2&&ytState!==0;
-    if(!inAd()&&d!==ytDur){ytDur=d;ticks()}
+    const t0=ytNow(),pn=performance.now();
+    if(!live()&&t0>.05&&t0!==frame.pt)frame.adAt=pn;
+    frame.pt=t0;
+    const ad=!live()&&pn-(frame.adAt||-1e9)<1500;
+    if(ytState===1){const d=clipLen();if(d&&d!==ytDur){ytDur=d;ticks()}}
     if(ad!==adOn){adOn=ad;ui();if(ad)document.body.classList.add('docked')}
   }
   const t=now(),E=endT()||1,on=playing();
+  if(clk.run)frame.ran=true;
+  document.body.classList.toggle('ended',ytOK?ytState===0:(!clk.run&&!!frame.ran&&clk.off>=E-.05));
   if(!ytOK&&clk.run&&t>=E){clk.off=E;clk.run=false;ui()}
   const p=Math.max(0,Math.min(1,t/E));
   root.style.setProperty('--p',p.toFixed(4));
@@ -312,6 +327,7 @@ function loadYT(){
 
 /* events */
 $('play').onclick=()=>playing()?pause():play();
+$('again').onclick=()=>{if(ytOK){good=0;yt.seekTo(OFF,true);yt.playVideo()}else{seek(0);play()}};
 $('back').onclick=()=>{if(T.length)seek(cur>0?T[cur-1]+.01:0)};
 $('fwd').onclick=()=>{if(T.length&&cur<T.length-1)seek(T[cur+1]+.01)};
 const tl=$('tl');
