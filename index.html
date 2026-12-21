@@ -119,7 +119,37 @@ const root=document.documentElement;
 /* scenery */
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 $('stars').innerHTML=Array.from({length:90},()=>`<circle cx="${(rnd()*1000).toFixed(1)}" cy="${(rnd()*430).toFixed(1)}" r="${(rnd()*1.6+.4).toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`).join('');
-$('roses').innerHTML=Array.from({length:22},(_,i)=>{const x=i*47+rnd()*24,y=566+rnd()*26,r=7+rnd()*6;return `<path d="M${x} ${y+r} q-3 18 ${(rnd()*8-4).toFixed(1)} 40" stroke="#120a1c" stroke-width="3" fill="none"/><circle cx="${x}" cy="${y}" r="${r}" fill="#9c2a4e"/><circle cx="${x-r*.25}" cy="${y-r*.25}" r="${r*.62}" fill="#d9476b"/><path d="M${x-r*.35} ${y} a${r*.3} ${r*.3} 0 1 1 ${r*.5} ${-r*.2}" stroke="#7a1d3d" stroke-width="1.6" fill="none"/>`}).join('');
+/* garden: hydrangea domes behind, peonies in front */
+{
+  const f=n=>n.toFixed(1),pick=a=>a[Math.floor(rnd()*a.length)];
+  const leaf=(x,y,a,s)=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(9*s)}" ry="${f(4*s)}" transform="rotate(${f(a)} ${f(x)} ${f(y)})" fill="#1d3a2e"/><path d="M${f(x-8*s*Math.cos(a*Math.PI/180))} ${f(y-8*s*Math.sin(a*Math.PI/180))} L${f(x+8*s*Math.cos(a*Math.PI/180))} ${f(y+8*s*Math.sin(a*Math.PI/180))}" stroke="#2b5241" stroke-width=".8"/>`;
+  const hydrangea=(x,y,R)=>{
+    const hues=pick([['#7f97d8','#9db0ea','#b9c6f4','#6c82c4'],['#9a87d6','#b4a3e6','#cbbdf2','#8571c4'],['#8aa0dc','#a796e0','#c0b6ef','#7a8ccc']]);
+    let o=`<path d="M${f(x)} ${f(y+R*.6)} q2 18 0 40" stroke="#14261d" stroke-width="3" fill="none"/>`+leaf(x-R*.7,y+R*.9,-25,1.3)+leaf(x+R*.8,y+R*.8,20,1.2);
+    const pts=Array.from({length:Math.round(R*1.6)},()=>{const a=rnd()*Math.PI*2,d=Math.sqrt(rnd())*R;return [x+Math.cos(a)*d,y+Math.sin(a)*d*.82]}).sort((a,b)=>a[1]-b[1]);
+    o+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(R*.95)}" fill="${hues[3]}"/>`;
+    for(const [px,py] of pts){const c=pick(hues.slice(0,3)),s=2.6+rnd()*1.2,r0=rnd()*90;
+      for(let k=0;k<4;k++){const a=(r0+k*90)*Math.PI/180;o+=`<circle cx="${f(px+Math.cos(a)*s*.8)}" cy="${f(py+Math.sin(a)*s*.8)}" r="${f(s*.72)}" fill="${c}"/>`}
+      o+=`<circle cx="${f(px)}" cy="${f(py)}" r=".9" fill="#efe6ff"/>`}
+    return o;
+  };
+  const peony=(x,y,r)=>{
+    const P=pick([['#c9587e','#e07f9f','#f0a8c0','#fbd3e0'],['#d66d8c','#ec93ad','#f6bccd','#fde2ea'],['#b84a72','#d8708f','#eda0b7','#f9cbd8']]);
+    let o=`<path d="M${f(x)} ${f(y+r*.5)} q-3 18 ${f(rnd()*8-4)} 42" stroke="#14261d" stroke-width="3" fill="none"/>`+leaf(x-r*.9,y+r*1.1,-30,1.4)+leaf(x+r,y+r*1.2,25,1.3);
+    const pet=(d,a,rx,ry,c,e)=>{a+=rnd()*16-8;d*=.85+rnd()*.3;rx*=.8+rnd()*.4;ry*=.8+rnd()*.4;const t=a*Math.PI/180,px=x+Math.cos(t)*d,py=y+Math.sin(t)*d*.78;o+=`<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${f(a+90)} ${f(px)} ${f(py)})" fill="${c}" stroke="${e}" stroke-width=".7"/>`};
+    const off=rnd()*40;
+    for(let k=0;k<10;k++)pet(r*.68,off+k*36,r*.52,r*.4,P[0],P[0]);
+    for(let k=0;k<9;k++)pet(r*.5,off+18+k*40,r*.44,r*.33,P[1],P[0]);
+    for(let k=0;k<8;k++)pet(r*.32,off+9+k*45,r*.34,r*.26,P[2],P[1]);
+    for(let k=0;k<7;k++)pet(r*.16,off+k*51,r*.2,r*.15,P[3],P[2]);
+    for(let k=0;k<5;k++){const t=rnd()*Math.PI*2,d=rnd()*r*.12;o+=`<ellipse cx="${f(x+Math.cos(t)*d)}" cy="${f(y-r*.08+Math.sin(t)*d)}" rx="${f(r*.12)}" ry="${f(r*.08)}" transform="rotate(${f(rnd()*180)} ${f(x+Math.cos(t)*d)} ${f(y-r*.08+Math.sin(t)*d)})" fill="${P[3]}" stroke="${P[2]}" stroke-width=".5"/>`}
+    return o;
+  };
+  let g='';
+  for(let i=0;i<13;i++)g+=hydrangea(i*80+rnd()*30-5,560+rnd()*10,15+rnd()*6);
+  for(let i=0;i<15;i++)g+=peony(i*70+30+rnd()*24,568+rnd()*10,13+rnd()*5);
+  $('roses').innerHTML=g;
+}
 const foot=document.querySelector('footer');
 const fro=new ResizeObserver(()=>root.style.setProperty('--fh',foot.offsetHeight+'px'));fro.observe(foot);
 
