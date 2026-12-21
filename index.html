@@ -260,9 +260,18 @@ async function unpack(h){
   const txt=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
   return JSON.parse(txt);
 }
+/* short links: the lyrics sit encrypted in a.bin beside this page, and the bit after the # is the key */
+async function unlock(k){
+  const r=await fetch('a.bin',{cache:'no-cache'});if(!r.ok)throw 0;
+  const b=new Uint8Array(await r.arrayBuffer());
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
+  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
 (async()=>{
   const h=location.hash.slice(1);
-  try{if(!h)throw 0;D=await unpack(h)}catch(e){
+  try{if(!h)throw 0;D=h.length<40?await unlock(h):await unpack(h)}catch(e){
     setText($('orig'),'This link is missing its lyrics','en');
     setText($('tr'),'Ask the person who sent it for the full link.');return;
   }
