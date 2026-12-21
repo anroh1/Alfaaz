@@ -260,7 +260,7 @@ function setText(el,txt,lang){el.textContent=txt;if(lang)el.lang=lang;else el.re
 function render(i){
   cur=i;const l=S.lines[i];
   if(!l){
-    $('banner').classList.remove('go');render.last=-1;
+    $('banner').classList.remove('go');document.body.classList.remove('pic');render.last=-1;
     $('prev').textContent='';$('sec').textContent='';$('gl').textContent='';$('note').hidden=true;
     if(!$('orig').classList.contains('wait')||$('orig').textContent!==(S.title||'Lyrics')){$('orig').classList.add('wait');setText($('orig'),S.title||'Lyrics','en')}
     const w=adOn?'An ad is playing first. The words start with the song.':(playing()?'Listen… the words begin with the first line.':ytOK?'For my dearest, please press play and the words follow the song.':'For my dearest, please press play here as you start the song.');
@@ -270,7 +270,9 @@ function render(i){
   const pv=S.lines[i-1];
   /* label in the top right during the first chorus only */
   if(render.c0===undefined){const a=S.lines.findIndex(x=>/chorus/i.test(x.sec));let b=a;while(a>=0&&S.lines[b+1]&&S.lines[b+1].sec===S.lines[a].sec)b++;render.c0=a;render.c1=b}
-  $('banner').classList.toggle('go',render.c0>=0&&i>=render.c0&&i<=render.c1);
+  const fc=render.c0>=0&&i>=render.c0&&i<=render.c1;
+  $('banner').classList.toggle('go',fc);
+  document.body.classList.toggle('pic',fc&&!!$('photo').querySelector('img').src);
   render.last=i;
   $('prev').textContent=pv?pv.tr:'';$('prev').lang='en';
   $('sec').textContent=l.sec;
@@ -321,7 +323,7 @@ function loadYT(){
   window.onYouTubeIframeAPIReady=()=>{
     yt=new YT.Player('yt',{videoId:D.yt,playerVars:{playsinline:1,rel:0,start:0},events:{
       onReady:()=>{ytOK=true;clearTimeout(loadYT.k);ticks();render(-1);ui()},
-      onStateChange:e=>{ytState=e.data;if(e.data===1){document.body.classList.add('docked');$('msg').textContent='';if($('photo').querySelector('img').src)document.body.classList.add('pic')}document.body.classList.toggle('paused',e.data===2);ui()},
+      onStateChange:e=>{ytState=e.data;if(e.data===1){document.body.classList.add('docked');$('msg').textContent=''}document.body.classList.toggle('paused',e.data===2);ui()},
       onError:()=>{ytOK=false;noVideo('The video won’t play here. Start the song on YouTube and press play at the same moment.')}
     }});
   };
@@ -365,7 +367,7 @@ async function unlock(k){
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
   return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 }
-/* the photo of us, encrypted the same way in p.bin; it covers the video once the song plays */
+/* the photo of us, encrypted the same way in p.bin; it covers the video during the first chorus only */
 async function photo(k){try{
   const r=await fetch('p.bin',{cache:'no-cache'});if(!r.ok)return;
   const b=new Uint8Array(await r.arrayBuffer());
@@ -373,7 +375,6 @@ async function photo(k){try{
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
   $('photo').querySelector('img').src=URL.createObjectURL(new Blob([pt],{type:'image/jpeg'}));
-  if(ytState===1||ytState===2)document.body.classList.add('pic');
 }catch(e){}}
 (async()=>{
   const h=location.hash.slice(1);
